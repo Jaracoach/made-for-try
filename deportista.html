@@ -46,6 +46,8 @@
     while(s.length%4)s+='=';
     return decodeURIComponent(escape(atob(s)));
   }
+  // TIME en segundos: acepta 30, "30 s" o "1 min" (enlaces con el tiempo escrito como texto)
+  function segs(t){ if(typeof t!=='string') return t; var n=parseFloat(t.replace(',','.')); if(isNaN(n)) return t; return /min|′/.test(t)? Math.round(n*60) : n; }
   function expandPlan(p){
     if(!p) return p;
     if(p.sessions) return p; // formato completo (compatibilidad con enlaces anteriores)
@@ -54,8 +56,8 @@
       sessions:p.s.map(function(se,idx){ return {
         session_id:'S'+(idx+1), name:se.n||('Sesión '+(idx+1)), date:se.d||'',
         progression:(se.p==='V'?'VERTICAL':'HORIZONTAL'),
-        series:se.s, rest_series:se.rs, rest_exercises:se.re, muscle_groups:[],
-        exercises:(se.x||[]).map(function(e){ return { exercise_id:e.i, mode:(e.m==='T'?'TIME':e.m==='D'?'RUN':'REPS'), target:e.t, note:e.nt||'', flip:!!e.f, rest_after:(typeof e.r==='number'?e.r:null) }; })
+        series:se.s, rest_series:se.rs, rest_exercises:se.re, rest_word:se.rw||'', muscle_groups:[],
+        exercises:(se.x||[]).map(function(e){ return { name:e.nm||'', exercise_id:e.i, mode:(e.m==='T'?'TIME':e.m==='D'?'RUN':'REPS'), target:(e.m==='T'?segs(e.t):e.t), note:e.nt||'', flip:!!e.f, rest_after:(typeof e.r==='number'?e.r:null) }; })
       };})
     };
   }

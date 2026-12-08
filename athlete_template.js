@@ -8,6 +8,7 @@ function buildAthleteHTML(plan, libIndex){
   function methodLine(s){
     var parts=[progLabel(s), s.series+' '+(s.series==1?'serie':'series')];
     if(s.progression==='VERTICAL'){ parts.push('descanso '+s.rest_series+' s entre series'); if(s.exercises.length>1) parts.push(s.rest_exercises+' s al cambiar de ejercicio'); }
+    else if(s.rest_word){ var rw=String(s.rest_word).toLowerCase(); if(s.exercises.length>1) parts.push(s.rest_exercises+' s de '+rw+' entre ejercicios'); if(s.series>1) parts.push(s.rest_series+' s de '+rw+' entre vueltas'); }
     else { if(s.exercises.length>1) parts.push('descanso '+s.rest_exercises+' s entre ejercicios'); if(s.series>1) parts.push(s.rest_series+' s entre vueltas'); }
     return parts.join(' · ');
   }
@@ -171,8 +172,8 @@ var PLAYER_JS = [
 "      else if(i<ex.length-1){var rv=(ex[i].rest_after!=null?ex[i].rest_after:s.rest_exercises);if(rv>0)steps.push(rest(rv,'Cambio de ejercicio',ex[i+1],1));}}}",
 "  } else {",
 "    for(var se=1;se<=S;se++){for(var i=0;i<ex.length;i++){steps.push(work(ex[i],se));",
-"      if(i<ex.length-1){var rr=(ex[i].rest_after!=null?ex[i].rest_after:s.rest_exercises);if(rr>0)steps.push(rest(rr,'Descanso',ex[i+1],se));}",
-"      else if(se<S)steps.push(rest(s.rest_series,'Descanso · vuelta '+(se+1),ex[0],se+1));}}",
+"      if(i<ex.length-1){var rr=(ex[i].rest_after!=null?ex[i].rest_after:s.rest_exercises);if(rr>0)steps.push(rest(rr,(s.rest_word?s.rest_word+' de ejercicio':'Descanso'),ex[i+1],se));}",
+"      else if(se<S)steps.push(rest(s.rest_series,(s.rest_word||'Descanso')+' · vuelta '+(se+1),ex[0],se+1));}}",
 "  } return steps;}",
 "var cur=null;",
 "function start(si){var s=PLAN.sessions[si];cur={si:si,s:s,steps:buildSteps(s),i:0,timer:null,remain:0,paused:false};player.classList.add('open');player.setAttribute('aria-hidden','false');audioInit();wakeOn();goFS();render();}",
@@ -214,8 +215,8 @@ var PLAYER_JS = [
 "    '<div class=\"p-nx-name\">'+esc(e.name)+'</div>'+(last?'<div class=\"p-nx-last\">¡Último ejercicio!</div>':'')+",
 "    '<div class=\"p-nx-meta\">'+tag+' '+st.nxSerie+' de '+st.series+' · '+esc(dose)+'</div>'+(e.note?('<div class=\"p-nx-note\">'+esc(e.note)+'</div>'):'')+'</aside>';}",
 "function renderRest(st){",
-"  stage.innerHTML='<div class=\"p-phase\">Descanso</div><div class=\"p-name\">'+esc(st.label)+'</div><div class=\"p-restrow\"><div class=\"p-timer rest\" id=\"tmr\">'+fmt(st.sec)+'</div>'+nextPreview(st)+'</div>';",
-"  controls.innerHTML=BACK+'<button class=\"p-btn\" id=\"pause\">⏸ Pausa</button><button class=\"p-btn primary\" id=\"skip\">Saltar descanso</button>';",
+"  stage.innerHTML='<div class=\"p-phase\">'+esc(cur.s.rest_word||'Descanso')+'</div><div class=\"p-name\">'+esc(st.label)+'</div><div class=\"p-restrow\"><div class=\"p-timer rest\" id=\"tmr\">'+fmt(st.sec)+'</div>'+nextPreview(st)+'</div>';",
+"  controls.innerHTML=BACK+'<button class=\"p-btn\" id=\"pause\">⏸ Pausa</button><button class=\"p-btn primary\" id=\"skip\">Saltar '+esc(String(cur.s.rest_word||'descanso').toLowerCase())+'</button>';",
 "  document.getElementById('skip').onclick=next;document.getElementById('pause').onclick=togglePause;wireBack();",
 "  startCountdown(st.sec,function(){beep(880,0.18,'square');vib(200);next();});}",
 "function startCountdown(sec,onEnd){cur.remain=sec;cur.paused=false;cur.onEnd=onEnd;clearTimer();",
